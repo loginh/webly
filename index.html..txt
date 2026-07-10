@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080b1f">
+<title>WEBLY — a shared sky for your moments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,600;0,700;1,500;1,600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- Ambient aurora background -->
+  <div class="aurora aurora-1"></div>
+  <div class="aurora aurora-2"></div>
+  <div class="aurora aurora-3"></div>
+
+  <!-- AUTH SCREEN -->
+  <section id="auth-screen" class="screen">
+    <div class="glass-card auth-card">
+      <h1 class="logo">WEBLY</h1>
+      <p class="tagline">a shared sky for your moments</p>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-tab="login">Log in</button>
+        <button type="button" class="auth-tab" data-tab="signup">Sign up</button>
+      </div>
+
+      <form id="login-form" class="auth-form active" novalidate>
+        <input type="email" id="login-email" placeholder="Email" required autocomplete="email">
+        <input type="password" id="login-password" placeholder="Password" required autocomplete="current-password">
+        <button type="submit" class="btn-primary">Log in</button>
+      </form>
+
+      <form id="signup-form" class="auth-form" novalidate>
+        <input type="text" id="signup-name" placeholder="Display name" required autocomplete="name">
+        <input type="email" id="signup-email" placeholder="Email" required autocomplete="email">
+        <input type="password" id="signup-password" placeholder="Password (6+ characters)" required minlength="6" autocomplete="new-password">
+        <button type="submit" class="btn-primary">Create account</button>
+      </form>
+
+      <div class="divider"><span>or</span></div>
+      <button type="button" id="google-signin" class="btn-google">Continue with Google</button>
+
+      <p id="auth-error" class="error-message" role="alert"></p>
+    </div>
+  </section>
+
+  <!-- MAIN APP -->
+  <div id="app-screen" class="hidden">
+    <header class="glass-nav">
+      <button type="button" id="nav-home" class="logo-btn" aria-label="Go to feed">
+        <span class="logo small">WEBLY</span>
+      </button>
+      <nav class="nav-actions">
+        <button type="button" id="nav-search-btn" class="nav-icon-btn" data-view="search" aria-label="Search">🔍</button>
+        <button type="button" id="new-post-btn" class="btn-primary small">+ New post</button>
+        <button type="button" id="nav-profile-btn" class="btn-ghost small"><span id="user-name"></span></button>
+        <button type="button" id="logout-btn" class="btn-ghost small">Log out</button>
+      </nav>
+    </header>
+
+    <main class="feed-container">
+
+      <!-- FEED VIEW -->
+      <section id="view-feed">
+        <div id="feed" class="feed-grid"></div>
+        <div id="feed-sentinel" aria-hidden="true"></div>
+        <p id="feed-loading" class="empty-state hidden">Loading more…</p>
+        <p id="empty-state" class="empty-state hidden">Nothing here yet — be the first to share a photo or a quote.</p>
+        <p id="feed-end-message" class="empty-state hidden">You're all caught up.</p>
+      </section>
+
+      <!-- SEARCH VIEW -->
+      <section id="view-search" class="hidden">
+        <div class="glass-card search-bar">
+          <input type="search" id="search-input" placeholder="Search people or quotes…">
+        </div>
+        <p id="search-prompt" class="empty-state">Start typing to search.</p>
+        <p id="search-empty" class="empty-state hidden">No matches — try a different search.</p>
+
+        <div id="search-people-section" class="hidden">
+          <h3 class="search-heading">People</h3>
+          <div id="search-people-list"></div>
+        </div>
+
+        <div id="search-posts-section" class="hidden">
+          <h3 class="search-heading">Posts</h3>
+          <div id="search-posts-grid" class="feed-grid"></div>
+        </div>
+      </section>
+
+      <!-- PROFILE VIEW -->
+      <section id="view-profile" class="hidden">
+        <button type="button" id="profile-back" class="btn-ghost back-btn">← Back</button>
+
+        <div class="glass-card profile-header">
+          <div class="profile-header-top">
+            <h2 id="profile-name" class="profile-name"></h2>
+            <button type="button" id="profile-block-btn" class="btn-ghost small hidden">Block user</button>
+          </div>
+          <p id="profile-bio" class="profile-bio"></p>
+          <button type="button" id="edit-bio-btn" class="btn-ghost small hidden">Edit bio</button>
+          <div id="profile-bio-editor" class="bio-editor hidden">
+            <textarea id="profile-bio-input" rows="2" maxlength="160" placeholder="Write a short bio…"></textarea>
+            <div class="modal-actions">
+              <button type="button" id="cancel-bio-btn" class="btn-ghost small">Cancel</button>
+              <button type="button" id="save-bio-btn" class="btn-primary small">Save bio</button>
+            </div>
+          </div>
+        </div>
+
+        <div id="blocked-section" class="glass-card blocked-section hidden">
+          <h3 class="search-heading">Blocked users</h3>
+          <ul id="blocked-list" class="blocked-list"></ul>
+          <p id="blocked-empty" class="empty-state hidden">You haven't blocked anyone.</p>
+        </div>
+
+        <div id="profile-posts" class="feed-grid"></div>
+        <p id="profile-empty" class="empty-state hidden"></p>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- NEW POST MODAL -->
+  <div id="post-modal" class="modal-overlay hidden">
+    <div class="glass-card modal-card">
+      <h2>Share a moment</h2>
+      <form id="post-form" novalidate>
+        <label class="file-drop" id="file-drop">
+          <input type="file" id="photo-input" accept="image/*">
+          <span id="file-drop-text">Click to add a photo (optional)</span>
+          <img id="photo-preview" class="hidden" alt="Selected photo preview">
+        </label>
+        <textarea id="quote-input" placeholder="Write a quote or caption..." rows="3" maxlength="500"></textarea>
+        <div class="modal-actions">
+          <button type="button" id="cancel-post" class="btn-ghost">Cancel</button>
+          <button type="submit" class="btn-primary">Post</button>
+        </div>
+      </form>
+      <p id="post-error" class="error-message" role="alert"></p>
+    </div>
+  </div>
+
+  <!-- REPORT MODAL -->
+  <div id="report-modal" class="modal-overlay hidden">
+    <div class="glass-card modal-card">
+      <h2>Report this post</h2>
+      <form id="report-form" novalidate>
+        <div class="radio-group">
+          <label><input type="radio" name="reason" value="spam" checked> Spam</label>
+          <label><input type="radio" name="reason" value="inappropriate"> Inappropriate content</label>
+          <label><input type="radio" name="reason" value="harassment"> Harassment</label>
+          <label><input type="radio" name="reason" value="other"> Other</label>
+        </div>
+        <textarea id="report-details" placeholder="Any extra detail (optional)" rows="2" maxlength="300"></textarea>
+        <div class="modal-actions">
+          <button type="button" id="cancel-report" class="btn-ghost">Cancel</button>
+          <button type="submit" class="btn-primary">Submit report</button>
+        </div>
+      </form>
+      <p id="report-status" class="error-message" role="status"></p>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
